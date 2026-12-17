@@ -14,7 +14,7 @@ is a mount-time snapshot and a config PUT never refreshes it).
 
 The browser↔plugin contract (Plan 03 consumes it unchanged):
 
-* ``GET /status`` -> ``{"state": ok|not_configured|external_only|unreachable, "grafana": bool}``
+* ``GET /status`` -> ``{"state": ok|not_configured|external_only|starting|unreachable, "grafana": bool}``
 * ``GET /services`` -> ``{"services": [], "levels": [], "categories": []}``
 * ``GET /query`` -> ``{"lines": [], "limited": bool, "olderCursor": ns|null,
   "newestCursor": ns|null, "clamped": {"start","end"}|null, "gap": {...}|null}``
@@ -369,13 +369,15 @@ def _selector_for(filters: LogFilters) -> str:
 
 @router.get("/status", dependencies=SYSTEM_LOGS_READ)
 async def status():
-    """Classify the deployment state: ok | not_configured | external_only | unreachable.
+    """Classify the deployment state: ok | not_configured | external_only | starting | unreachable.
 
     ``external_only`` is the DECLARED deployment value
     (``LOG_EXPLORER_EXTERNAL_ONLY=true``) and is never inferred from
     unreachability. ``ok`` requires a 2xx readiness response from
-    ``GET {base}/ready``; any non-2xx from a reachable Loki and any transport
-    error classify as ``unreachable``.
+    ``GET {base}/ready``. A reachable Loki answering ``503`` is still starting
+    (its ingester needs a few seconds to a minute after a restart) and classifies as
+    ``starting``; every other non-2xx and any transport error classify as
+    ``unreachable``.
     """
     grafana = bool((os.environ.get("GRAFANA_EXPLORE_URL") or "").strip()) and bool(
         (os.environ.get("GRAFANA_LOKI_DATASOURCE") or "").strip()
@@ -390,6 +392,14 @@ async def status():
     try:
         await LokiClient().readiness()
     except LokiUnreachable as exc:
+        if exc.reason == "probe_status" and exc.status_code == 503:
+            # Loki answers but is not ready yet: expected for about a minute
+            # after a restart, so one bounded info line instead of a warning.
+            logger.info(
+                "Log store is not ready yet",
+                extra={"reason": exc.reason, "status_code": exc.status_code},
+            )
+            return {"state": "starting", "grafana": grafana}
         # D-08: exactly one bounded warning per unreachable answer. The message
         # is a literal and the fields are an enum, an int/None and an exception
         # class name — never the exception text, a provider body or the URL.

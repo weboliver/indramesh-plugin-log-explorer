@@ -32,12 +32,15 @@ import {
   serializeRepeatedParams,
   injectPluginStyles,
   usePluginTranslation,
+  useTranslation,
   useFormatDate,
   useFormatDateTime,
   useFormatTime,
   extractErrorMessage,
   LucideIcon,
 } from '@indramesh/plugin-api'
+import * as pluginApi from '@indramesh/plugin-api'
+import { createDayFormatter, resolveDayLocale } from './explorer-locale.js'
 import {
   LIVE_BACKOFF_MS,
   LIVE_BUFFER_CAP,
@@ -50,6 +53,7 @@ import {
   buildUrlState,
   createLiveTailController,
   createStatusRetryController,
+  isStoreUnavailable,
   dedupeById,
   insertMarkers,
   parseUrlState,
@@ -707,6 +711,10 @@ function VolumeStrip({ histogram, formatTime, tp, onBucketClick }) {
 export default function ExplorerPage() {
   const allowed = useCan('system-logs', 'read')
   const { t: tp } = usePluginTranslation(PLUGIN_NAME)
+  const { i18n } = useTranslation()
+  // MAINT-06: the heading follows the interface language, resolved by the host
+  // exactly as the Core's own hooks resolve it — never Intl's browser default.
+  const dayLocale = resolveDayLocale(pluginApi, i18n.resolvedLanguage || i18n.language)
   const formatDate = useFormatDate()
   const formatDateTime = useFormatDateTime()
   const formatTime = useFormatTime()
@@ -796,13 +804,13 @@ export default function ExplorerPage() {
   // anything else. One controller per unreachable episode; a hidden document
   // sends no probe and the visible tab probes at once.
   useEffect(() => {
-    if (statusState !== 'unreachable') return undefined
+    if (!isStoreUnavailable(statusState)) return undefined
     let cancelled = false
     const controller = createStatusRetryController({
       check: async () => {
         const { state, grafana } = await probeStatus()
         if (cancelled) return true
-        if (state === 'unreachable') return false
+        if (isStoreUnavailable(state)) return false
         setGrafanaAvailable(grafana)
         setStatusState(state)
         return true
@@ -1338,8 +1346,8 @@ export default function ExplorerPage() {
   )
 
   const dayFormatter = useMemo(
-    () => new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-    [],
+    () => createDayFormatter(dayLocale),
+    [dayLocale],
   )
 
   const entries = useMemo(() => {
@@ -1375,9 +1383,9 @@ export default function ExplorerPage() {
   const showPanel =
     statusState === 'not_configured' ||
     statusState === 'external_only' ||
-    (statusState === 'unreachable' && results.lines.length === 0)
+    (isStoreUnavailable(statusState) && results.lines.length === 0)
   const showConnectionStrip =
-    liveSnapshot?.interrupted === true || (statusState === 'unreachable' && results.lines.length > 0)
+    liveSnapshot?.interrupted === true || (isStoreUnavailable(statusState) && results.lines.length > 0)
   const clampedNotice = results.clamped
     ? formatDuration(Date.parse(results.clamped.end) - Date.parse(results.clamped.start))
     : ''
@@ -1463,6 +1471,20 @@ export default function ExplorerPage() {
               'state.external.body',
               'This installation sends its logs only to an external log platform, so they cannot be searched here. Use your organization\u2019s log tool to view them.',
             )}
+          />
+        ) : statusState === 'starting' ? (
+          <StatePanel
+            testId="log-explorer-state-starting"
+            icon="hourglass"
+            title={tp('state.starting.title', 'Log store is starting')}
+            body={tp(
+              'state.starting.body',
+              'The log store answers but is not ready yet. After a restart this usually takes less than a minute. This page checks again on its own.',
+            )}
+            actionLabel={tp('state.unreachable.action', 'Try again')}
+            onAction={() => {
+              void refreshStatus()
+            }}
           />
         ) : (
           <StatePanel

@@ -15,6 +15,7 @@ import {
   buildUrlState,
   createLiveTailController,
   createStatusRetryController,
+  isStoreUnavailable,
   dedupeById,
   insertMarkers,
   parseUrlState,
@@ -619,5 +620,14 @@ describe('taskEntryState', () => {
 
     assert.equal(state.start, '2026-10-09T09:58:00.000Z')
     assert.equal(state.end, '2026-10-09T10:03:00.000Z')
+  })
+})
+describe('isStoreUnavailable', () => {
+  it('keeps the page waiting while the store is starting or unreachable', () => {
+    assert.equal(isStoreUnavailable('starting'), true)
+    assert.equal(isStoreUnavailable('unreachable'), true)
+    for (const state of ['ok', 'loading', 'not_configured', 'external_only']) {
+      assert.equal(isStoreUnavailable(state), false, state)
+    }
   })
 })
