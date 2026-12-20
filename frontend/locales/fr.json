@@ -63,6 +63,8 @@
   "empty.action": "Retirer les filtres",
   "state.not_configured.title": "La recherche de journaux n'est pas configurée",
   "state.not_configured.body": "Cette installation n'a aucun stockage de journaux connecté pour la recherche. Demandez à un administrateur de configurer la connexion Loki du plugin log-explorer.",
+  "state.starting.title": "Le stockage des journaux démarre",
+  "state.starting.body": "Le stockage des journaux répond mais n'est pas encore prêt. Après un redémarrage, cela prend généralement moins d'une minute. Cette page vérifie de nouveau d'elle-même.",
   "state.unreachable.title": "Stockage de journaux inaccessible",
   "state.unreachable.body": "Le stockage de journaux n'a pas répondu, aucune ligne ne peut donc être affichée. Réessayez dans un instant. Si le problème persiste, demandez à un administrateur de vérifier le service Loki.",
   "state.unreachable.action": "Réessayer",

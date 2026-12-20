@@ -63,6 +63,8 @@
   "empty.action": "Remover filtros",
   "state.not_configured.title": "A pesquisa de registos não está configurada",
   "state.not_configured.body": "Esta instalação não tem nenhum armazenamento de registos ligado para pesquisa. Peça a um administrador que configure a ligação ao Loki do plugin log-explorer.",
+  "state.starting.title": "O armazenamento de logs está a iniciar",
+  "state.starting.body": "O armazenamento de logs responde, mas ainda não está pronto. Após um reinício, isto demora normalmente menos de um minuto. Esta página volta a verificar automaticamente.",
   "state.unreachable.title": "Armazenamento de registos inacessível",
   "state.unreachable.body": "O armazenamento de registos não respondeu, pelo que não é possível mostrar linhas. Tente novamente dentro de instantes. Se o problema persistir, peça a um administrador que verifique o serviço Loki.",
   "state.unreachable.action": "Tentar novamente",

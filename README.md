@@ -7,9 +7,12 @@ Log viewer.
 ## Install
 
 The plugin is distributed as its own repository and installed into a running IndraMesh Core stack.
-**Requires IndraMesh Core 1.0.0 or later** (plugin API `1.0.0`). It is a read-only mirror of the
-maintainer's develop repository, so it is **not standalone buildable** today — the plugin SDK ships
-in a later release; the committed bundle in this repository is the supported distribution format.
+**Requires IndraMesh Core 1.0.0 or later** (plugin API `1.0.0`). The date heading in the log list
+follows the interface language on Core 1.0.3 and later; an older Core does not carry the
+`resolveDateLocale` host export, and the heading falls back to English there instead of the plugin
+failing to load. It is a read-only mirror of the maintainer's develop repository, so it is **not
+standalone buildable** today — the plugin SDK ships in a later release; the committed bundle in this
+repository is the supported distribution format.
 
 **Compose stack** — from the Core checkout root:
 

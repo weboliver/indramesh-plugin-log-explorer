@@ -63,6 +63,8 @@
   "empty.action": "Eliminar filtros",
   "state.not_configured.title": "La búsqueda de registros no está configurada",
   "state.not_configured.body": "Esta instalación no tiene conectado ningún almacén de registros para la búsqueda. Pida a un administrador que configure la conexión de Loki del plugin log-explorer.",
+  "state.starting.title": "El almacén de logs se está iniciando",
+  "state.starting.body": "El almacén de logs responde, pero aún no está listo. Tras un reinicio suele tardar menos de un minuto. Esta página vuelve a comprobarlo sola.",
   "state.unreachable.title": "Almacén de registros inaccesible",
   "state.unreachable.body": "El almacén de registros no respondió, por lo que no se pueden mostrar líneas. Vuelva a intentarlo en un momento. Si el fallo persiste, pida a un administrador que revise el servicio de Loki.",
   "state.unreachable.action": "Reintentar",

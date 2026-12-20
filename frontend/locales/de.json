@@ -63,6 +63,8 @@
   "empty.action": "Filter entfernen",
   "state.not_configured.title": "Log-Suche ist nicht eingerichtet",
   "state.not_configured.body": "Für diese Installation ist kein durchsuchbarer Log-Speicher angebunden. Bitten Sie einen Administrator, die Loki-Verbindung des Plugins log-explorer zu konfigurieren.",
+  "state.starting.title": "Log-Speicher startet noch",
+  "state.starting.body": "Der Log-Speicher antwortet, ist aber noch nicht bereit. Nach einem Neustart dauert das meist weniger als eine Minute. Diese Seite prüft automatisch erneut.",
   "state.unreachable.title": "Log-Speicher nicht erreichbar",
   "state.unreachable.body": "Der Log-Speicher hat nicht geantwortet, daher können keine Zeilen angezeigt werden. Versuchen Sie es gleich erneut. Bleibt der Fehler, bitten Sie einen Administrator, den Loki-Dienst zu prüfen.",
   "state.unreachable.action": "Erneut versuchen",

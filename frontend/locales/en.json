@@ -63,6 +63,8 @@
   "empty.action": "Remove filters",
   "state.not_configured.title": "Log search is not set up",
   "state.not_configured.body": "This installation has no log store connected for searching. Ask an administrator to configure the Loki connection of the log-explorer plugin.",
+  "state.starting.title": "Log store is starting",
+  "state.starting.body": "The log store answers but is not ready yet. After a restart this usually takes less than a minute. This page checks again on its own.",
   "state.unreachable.title": "Log store not reachable",
   "state.unreachable.body": "The log store did not respond, so no lines can be shown. Try again in a moment. If it keeps failing, ask an administrator to check the Loki service.",
   "state.unreachable.action": "Try again",

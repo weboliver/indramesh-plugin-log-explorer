@@ -389,6 +389,12 @@ export function createLiveTailController({
   return { start, stop, subscribe, getSnapshot }
 }
 
+// The log store states that keep the page waiting and re-probing: `starting`
+// (Loki answers 503 while its ingester comes up) and `unreachable`.
+export function isStoreUnavailable(state) {
+  return state === 'unreachable' || state === 'starting'
+}
+
 // D-07: the quiet `/status` retry loop. It shares the live-tail controller's
 // shape — an injected scheduler, one pending timer and one in-flight probe —
 // but it never repaints the page: it only reports whether the log store answered
